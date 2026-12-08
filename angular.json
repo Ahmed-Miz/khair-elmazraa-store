@@ -6,6 +6,7 @@
     "analytics": "ca4b9b31-6d5a-421a-a377-e64685232f53"
   },
   "newProjectRoot": "projects",
+  
   "projects": {
     "khair.almazraa": {
       "projectType": "application",
