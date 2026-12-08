@@ -1,13 +1,13 @@
 import { Injectable, PLATFORM_ID, inject } from '@angular/core';
 import { isPlatformBrowser } from '@angular/common';
-import { SupabaseClient } from '@supabase/supabase-js';
+import { MyCustomService } from '../../core/model/supabaseService/my-custom-service';
 
 export type TrafficSourceKey = 'facebook' | 'instagram' | 'tiktok' | 'search' | 'direct' | 'other';
 
 @Injectable({ providedIn: 'root' })
 export class TrafficTrackingService {
   private readonly platformId = inject(PLATFORM_ID);
-  private readonly supabase = inject(SupabaseClient);
+  private readonly supabase = inject(MyCustomService);
 
   private readonly SOURCE_KEY = 'store_traffic_source';
   private readonly SESSION_KEY = 'store_session_id';
@@ -32,7 +32,7 @@ export class TrafficTrackingService {
 
     sessionStorage.setItem(this.TRACKED_KEY, trackSignature);
 
-    await this.supabase.from('traffic_events').insert({
+    await this.supabase.client.from('traffic_events').insert({
       session_id: sessionId,
       source_key: finalSource,
       utm_source: detected.utmSource,
