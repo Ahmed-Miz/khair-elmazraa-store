@@ -12,8 +12,8 @@
         routerLink="/cart"
         class="text-xs font-bold text-amber-600 hover:text-amber-700 transition flex items-center gap-1"
       >
-        <i class="fa-solid fa-arrow-right text-[10px]"></i>
         <span>العودة للسلة</span>
+        <i class="fa-solid fa-arrow-left text-[10px]"></i>
       </a>
     </div>
 
@@ -48,6 +48,15 @@
                 placeholder="مثال: أحمد ميز"
                 class="w-full bg-stone-50/80 border border-stone-200 rounded-xl p-3 text-xs focus:outline-none focus:border-emerald-600 font-medium"
               />
+              @if (checkoutForm.get('customer_name'); as name) {
+                @if (name.touched && name.invalid) {
+                  @if (name.hasError('required')) {
+                    <p class="mt-1 text-xs text-red-600">الاسم مطلوب</p>
+                  } @else if (name.hasError('minlength')) {
+                    <p class="mt-1 text-xs text-red-600">الاسم يجب ألا يقل عن 3 أحرف</p>
+                  }
+                }
+              }
             </div>
 
             <!-- رقم الموبايل -->
@@ -62,6 +71,21 @@
                 dir="ltr"
                 class="w-full bg-stone-50/80 border border-stone-200 rounded-xl p-3 text-xs focus:outline-none focus:border-emerald-600 font-medium text-right"
               />
+              @if (checkoutForm.get('phone'); as phone) {
+                @if (phone.touched && phone.invalid) {
+                  @if (phone.hasError('required')) {
+                    <p class="mt-1 text-xs text-red-600">رقم الهاتف مطلوب</p>
+                  } @else if (phone.value && !/^01[0125]/.test(phone.value)) {
+                    <p class="mt-1 text-xs text-red-600">
+                      من فضلك أدخل رقم هاتف مصري صحيح (يبدأ بـ 010 أو 011 أو 012 أو 015)
+                    </p>
+                  } @else if (phone.value?.length !== 11) {
+                    <p class="mt-1 text-xs text-red-600">رقم الهاتف يجب أن يكون 11 رقماً</p>
+                  } @else if (phone.hasError('pattern')) {
+                    <p class="mt-1 text-xs text-red-600">من فضلك أدخل أرقاماً صحيحة فقط</p>
+                  }
+                }
+              }
             </div>
 
             <!-- المنطقة في الإسكندرية -->
@@ -81,12 +105,19 @@
                 <option>العجمي والبيطاش</option>
                 <option>جميع مناطق الإسكندرية الأخرى</option>
               </select>
+              @if (checkoutForm.get('area'); as area) {
+                @if (area.touched && area.invalid) {
+                  @if (area.hasError('required')) {
+                    <p class="mt-1 text-xs text-red-600">تحديد المنطقه مطلوب</p>
+                  }
+                }
+              }
             </div>
 
             <!-- الشارع والعمارة -->
             <div>
               <label class="block text-xs font-bold text-stone-700 mb-1.5"
-                >الشارع ورقم العمارة والشقة <span class="text-red-500">*</span></label
+                >تفاصيل العنوان<span class="text-red-500">*</span></label
               >
               <input
                 type="text"
@@ -94,6 +125,13 @@
                 placeholder="اسم الشارع، رقم العمارة والدور"
                 class="w-full bg-stone-50/80 border border-stone-200 rounded-xl p-3 text-xs focus:outline-none focus:border-emerald-600 font-medium"
               />
+              @if (checkoutForm.get('address'); as address) {
+                @if (address.touched && address.invalid) {
+                  @if (address.hasError('required')) {
+                    <p class="mt-1 text-xs text-red-600">تحديد تفاصيل العنوان مطلوب</p>
+                  }
+                }
+              }
             </div>
 
             <!-- ملاحظات التقطيع والتغليف -->
@@ -168,7 +206,7 @@
             </label>
 
             <!-- بطاقة بنكية -->
-            <label
+            <!-- <label
               (click)="setPayment('card')"
               [class]="
                 paymentMethod() === 'card'
@@ -187,15 +225,22 @@
               <i class="fa-solid fa-credit-card text-xl text-amber-600"></i>
               <span class="text-xs font-black text-emerald-950">بطاقة بنكية (فيزا)</span>
               <span class="text-[10px] text-stone-400 font-medium">فيزا وماستركارد</span>
-            </label>
+            </label> -->
           </div>
+          @if (checkoutForm.get('payment_method'); as payment_method) {
+            @if (payment_method.touched && payment_method.invalid) {
+              @if (payment_method.hasError('required')) {
+                <p class="mt-1 text-xs text-red-600">تحديد طريقه الدفع مطلوب</p>
+              }
+            }
+          }
 
           @if (paymentMethod() === 'vodafone') {
             <div
               class="mt-4 p-3 bg-red-50 border border-red-200 rounded-xl text-xs text-red-900 font-medium leading-relaxed"
             >
               💡 يرجى تحويل إجمالي المبلغ على رقم فودافون كاش:
-              <strong dir="ltr" class="font-bold">01099887766</strong> بعد تأكيد الطلب مباشرة وإرسال
+              <strong dir="ltr" class="font-bold">01555914253</strong> بعد تأكيد الطلب مباشرة وإرسال
               صورة التحويل على الواتساب.
             </div>
           }
@@ -222,12 +267,7 @@
                 }}</span>
                 <span class="text-[10px] text-stone-400">الكمية: {{ item.quantity }}</span>
               </div>
-              <span class="font-black text-emerald-900"
-                >{{
-                  item.products?.price ? item.products.price : item.offers.price * item.quantity
-                }}
-                ج.م</span
-              >
+              <span class="font-black text-emerald-900">{{ getItemTotalPrice(item) }} ج.م</span>
             </div>
           }
         </div>
@@ -253,13 +293,23 @@
         </div>
 
         <!-- Submit Button -->
-        <button
-          type="submit"
-          class="w-full bg-amber-500 hover:bg-amber-600 active:scale-98 text-white font-black text-sm py-3.5 rounded-xl transition shadow-xs cursor-pointer flex items-center justify-center gap-2"
-        >
-          <span>تأكيد وإرسال الطلب</span>
-          <i class="fa-solid fa-check text-xs"></i>
-        </button>
+        @if (checkoutForm.valid) {
+          <button
+            type="submit"
+            class="w-full bg-amber-500 hover:bg-amber-600 active:scale-98 text-white font-black text-sm py-3.5 rounded-xl transition shadow-xs cursor-pointer flex items-center justify-center gap-2"
+          >
+            <span>تأكيد وإرسال الطلب</span>
+            <i class="fa-solid fa-check text-xs"></i>
+          </button>
+        } @else {
+          <button
+            type="submit"
+            class="w-full bg-amber-200 hover:bg-amber-300 active:scale-98 text-white font-black text-sm py-3.5 rounded-xl transition shadow-xs cursor-pointer flex items-center justify-center gap-2"
+          >
+            <span>تأكيد وإرسال الطلب</span>
+            <i class="fa-solid fa-check text-xs"></i>
+          </button>
+        }
       </div>
     </form>
   </div>
@@ -331,19 +381,19 @@
         <!-- الأزرار -->
         <div class="space-y-2.5">
           <a
-            routerLink="/shop"
+            routerLink="/trackOrder"
             (click)="closeModal()"
             class="w-full bg-emerald-950 hover:bg-emerald-900 text-white font-black text-xs py-3 rounded-xl transition cursor-pointer shadow-sm flex items-center justify-center gap-2"
           >
+            <i class="fa-regular fa-user ml-1.5"></i> تابع اوردرك
+          </a>
+          <a
+            routerLink="/shop"
+            (click)="closeModal()"
+            class="w-full bg-stone-100 hover:bg-stone-200 text-stone-600 font-black text-xs py-3 rounded-xl transition cursor-pointer shadow-sm flex items-center justify-center gap-2"
+          >
             <i class="fa-solid fa-store text-xs"></i> العودة للمتجر للتسوق مجدداً
           </a>
-
-          <button
-            (click)="closeModal()"
-            class="w-full bg-stone-100 hover:bg-stone-200 text-stone-600 font-bold text-xs py-2.5 rounded-xl transition cursor-pointer"
-          >
-            إغلاق النافذة
-          </button>
         </div>
       </div>
     </div>

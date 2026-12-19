@@ -39,7 +39,7 @@
               <div
                 class="inline-block bg-red-600 text-white text-[11px] font-extrabold px-3 py-1 rounded-md shadow-xs mb-3"
               >
-                {{ offer.category }}
+                {{ offer.saving_amount }}
               </div>
 
               <!-- Main Title -->
@@ -50,9 +50,11 @@
               </h3>
 
               <!-- Subtitle / Description -->
-              @for (offer of offers(); track offer.id) {
+              @for (item of offer.items; track $index) {
                 <p class="text-xs text-stone-500 font-medium mt-1 leading-relaxed">
-                  {{ offer.offer_items }}
+                  <i class="fa-solid fa-circle-check text-emerald-600 text-[11px]"></i>
+
+                  <span>{{ item }}</span>
                 </p>
               }
             </div>

@@ -23,4 +23,30 @@ export class HomeService {
       }),
     );
   }
+  homeFeaturedProducts(): Observable<any> {
+    this.ngxSpinnerService.show();
+    return from(
+      this.supabase.client
+        .from('home_featured_products')
+        .select('*')
+        .then((res) => res),
+    ).pipe(
+      finalize(() => {
+        this.ngxSpinnerService.hide();
+      }),
+    );
+  }
+  homeOffers(): Observable<any> {
+    this.ngxSpinnerService.show();
+    return from(
+      this.supabase.client
+        .from('home_offers')
+        .select('*')
+        .then((res) => res),
+    ).pipe(
+      finalize(() => {
+        this.ngxSpinnerService.hide();
+      }),
+    );
+  }
 }

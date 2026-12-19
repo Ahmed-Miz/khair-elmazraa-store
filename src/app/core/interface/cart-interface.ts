@@ -5,6 +5,7 @@ export interface CartInterface {
   offer_id: number;
   products: Products;
   offers: Ofeers;
+  unit_count: number;
 }
 
 interface Products {

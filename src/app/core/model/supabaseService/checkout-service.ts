@@ -30,8 +30,4 @@ export class CheckoutService {
       }),
     );
   }
-
-  clearCart(userId: number[]): Observable<any> {
-    return from(this.myCustomService.client.from('cart_items').delete().in('id', userId));
-  }
 }

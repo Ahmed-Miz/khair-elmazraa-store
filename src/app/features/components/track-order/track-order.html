@@ -1,0 +1,457 @@
+@if (isLoading()) {
+  <div class="min-h-screen bg-stone-50/50 flex items-center justify-center p-6" dir="rtl">
+    <div class="bg-white border border-stone-200/80 rounded-2xl p-8 text-center shadow-2xs">
+      <i class="fa-solid fa-spinner fa-spin text-2xl text-emerald-800 mb-3"></i>
+      <p class="text-sm font-bold text-emerald-950">جاري تحميل بيانات طلبك...</p>
+    </div>
+  </div>
+} @else {
+  @for (order of activeOrders(); track order.id) {
+    <header>
+      <div class="bg-stone-50 border-b border-stone-200/80 py-6 px-4" dir="rtl">
+        <div
+          class="max-w-screen-xl mx-auto flex flex-col md:flex-row md:items-center justify-between gap-3"
+        >
+          <div>
+            <nav class="flex items-center gap-1.5 text-xs text-stone-400 mb-1">
+              <a routerLink="/home" class="hover:text-emerald-800 transition">الرئيسية</a>
+              <span>/</span>
+              <a routerLink="/shop" class="hover:text-emerald-800 transition">المتجر</a>
+              <span>/</span>
+              <span class="text-emerald-950 font-bold">متابعة الطلب</span>
+            </nav>
+
+            <h1 class="text-xl md:text-3xl font-black text-emerald-950">متابعة حالة الطلب</h1>
+          </div>
+
+          <div class="flex items-center gap-2 flex-wrap">
+            <span
+              class="text-xs font-bold text-emerald-950 bg-white px-3.5 py-1.5 rounded-full border border-stone-200/80 shadow-2xs"
+            >
+              رقم الطلب:
+              <span class="text-emerald-800">#{{ order.id }}</span>
+            </span>
+
+            <span
+              class="text-xs font-bold px-3.5 py-1.5 rounded-full border"
+              [ngClass]="{
+                'text-amber-700 bg-amber-50 border-amber-200/80': order.status === 'pending',
+                'text-sky-700 bg-sky-50 border-sky-200/80': order.status === 'shipping',
+                'text-emerald-700 bg-emerald-50 border-emerald-200/80':
+                  order.status === 'delivered',
+              }"
+            >
+              @if (order.status === 'pending') {
+                بيتجهز دلوقتي
+              } @else if (order.status === 'shipping') {
+                في الطريق
+              } @else if (order.status === 'delivered') {
+                تم التوصيل
+              } @else {
+                {{ order.status }}
+              }
+            </span>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <section class="py-8 bg-stone-50/50 min-h-screen" dir="rtl">
+      <div class="max-w-screen-xl mx-auto px-4 space-y-6">
+        <!-- رسالة تأكيد التوصيل لو الحالة delivered ولسه ضمن الساعتين -->
+        @if (order.status === 'delivered') {
+          <div
+            class="bg-emerald-900 text-white rounded-2xl p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3 shadow-2xs"
+          >
+            <div>
+              <h2 class="text-sm sm:text-base font-black">تم توصيل طلبك بنجاح! بالهناء والشفاء</h2>
+              <p class="text-xs text-emerald-200 mt-0.5">
+                نتمنى تكون تجربتك ممتازة، تقدر تتصفح المتجر وتطلب مرة تانية في أي وقت.
+              </p>
+            </div>
+            <a
+              href="/"
+              class="bg-white text-emerald-950 hover:bg-emerald-50 text-xs font-black px-4 py-2.5 rounded-xl transition shrink-0 text-center"
+            >
+              تصفح المنتجات
+            </a>
+          </div>
+        }
+
+        <!-- 1. خطوات حالة الطلب -->
+        <div class="bg-white border border-stone-200/80 rounded-2xl p-5 shadow-2xs">
+          <div class="flex items-center justify-between gap-2 mb-5 flex-wrap">
+            <h2 class="text-sm sm:text-base font-black text-emerald-950">
+              مراحل تجهيز وتوصيل الطلب
+            </h2>
+            <span class="text-[11px] text-stone-400 font-medium">
+              تاريخ الطلب: {{ order.created_at | date: 'dd/MM/yyyy - hh:mm a' }}
+            </span>
+          </div>
+
+          <div class="grid grid-cols-2 md:grid-cols-4 gap-3">
+            <!-- مرحلة 1 -->
+            <div
+              class="border border-emerald-700 bg-emerald-50/60 text-emerald-950 rounded-xl p-3.5 flex items-center gap-3 transition"
+            >
+              <div
+                class="w-9 h-9 rounded-xl bg-emerald-900 text-white flex items-center justify-center shrink-0 text-xs"
+              >
+                <i class="fa-solid fa-receipt"></i>
+              </div>
+              <div>
+                <p class="text-xs font-black">تم استلام الطلب</p>
+                <span class="text-[10px] font-medium block text-stone-500">تم التأكيد</span>
+              </div>
+            </div>
+
+            <!-- مرحلة 2 -->
+            <div
+              class="border border-emerald-700 bg-emerald-50/60 text-emerald-950 rounded-xl p-3.5 flex items-center gap-3 transition"
+            >
+              <div
+                class="w-9 h-9 rounded-xl bg-emerald-900 text-white flex items-center justify-center shrink-0 text-xs"
+              >
+                <i class="fa-solid fa-scale-balanced"></i>
+              </div>
+              <div>
+                <p class="text-xs font-black">بيتجهز دلوقتي</p>
+                <span class="text-[10px] font-medium block text-amber-700">وزن فعلي وتنظيف</span>
+              </div>
+            </div>
+
+            <!-- مرحلة 3 -->
+            <div
+              class="border rounded-xl p-3.5 flex items-center gap-3 transition"
+              [ngClass]="
+                order.status === 'shipping' || order.status === 'delivered'
+                  ? 'border-emerald-700 bg-emerald-50/60 text-emerald-950'
+                  : 'border-stone-200 bg-stone-50/50 text-stone-400'
+              "
+            >
+              <div
+                class="w-9 h-9 rounded-xl flex items-center justify-center shrink-0 text-xs"
+                [ngClass]="
+                  order.status === 'shipping' || order.status === 'delivered'
+                    ? 'bg-emerald-900 text-white'
+                    : 'bg-stone-200 text-stone-500'
+                "
+              >
+                <i class="fa-solid fa-truck-fast"></i>
+              </div>
+              <div>
+                <p class="text-xs font-black">في الطريق</p>
+                <span class="text-[10px] font-medium block">المندوب متجه إليك</span>
+              </div>
+            </div>
+
+            <!-- مرحلة 4 -->
+            <div
+              class="border rounded-xl p-3.5 flex items-center gap-3 transition"
+              [ngClass]="
+                order.status === 'delivered'
+                  ? 'border-emerald-700 bg-emerald-50/60 text-emerald-950'
+                  : 'border-stone-200 bg-stone-50/50 text-stone-400'
+              "
+            >
+              <div
+                class="w-9 h-9 rounded-xl flex items-center justify-center shrink-0 text-xs"
+                [ngClass]="
+                  order.status === 'delivered'
+                    ? 'bg-emerald-900 text-white'
+                    : 'bg-stone-200 text-stone-500'
+                "
+              >
+                <i class="fa-solid fa-circle-check"></i>
+              </div>
+              <div>
+                <p class="text-xs font-black">تم التوصيل</p>
+                <span class="text-[10px] font-medium block">بالهناء والشفاء</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 2. كروت ملخص الوزن والفرق والسعر من الداتا بيز مباشرة -->
+        <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+          <div class="bg-white border border-stone-200/80 rounded-2xl p-4 shadow-2xs">
+            <span class="text-[11px] font-bold text-stone-400 block mb-1">الإجمالي التقديري</span>
+            <strong class="text-base sm:text-xl font-black text-emerald-950">
+              {{ order.estimated_total }} <span class="text-xs font-bold text-stone-500">ج.م</span>
+            </strong>
+          </div>
+
+          <div class="bg-white border border-stone-200/80 rounded-2xl p-4 shadow-2xs">
+            <span class="text-[11px] font-bold text-stone-400 block mb-1">فرق الوزن الإجمالي</span>
+            <strong class="text-base sm:text-xl font-black text-amber-600">
+              {{ order.weight_diff_total }} <span class="text-xs font-bold">كجم</span>
+            </strong>
+          </div>
+
+          <div class="bg-white border border-stone-200/80 rounded-2xl p-4 shadow-2xs">
+            <span class="text-[11px] font-bold text-stone-400 block mb-1">فرق السعر</span>
+            <strong class="text-base sm:text-xl font-black text-amber-600">
+              {{ order.price_diff_total }} <span class="text-xs font-bold">ج.م</span>
+            </strong>
+          </div>
+
+          <div
+            class="bg-emerald-900 text-white border border-emerald-900 rounded-2xl p-4 shadow-2xs"
+          >
+            <span class="text-[11px] font-bold text-emerald-200 block mb-1">
+              السعر بعد الوزن الفعلي
+            </span>
+            <strong class="text-base sm:text-xl font-black">
+              {{ order.total_price }} <span class="text-xs font-bold text-emerald-200">ج.م</span>
+            </strong>
+          </div>
+        </div>
+
+        <!-- 3. تفاصيل الأصناف + ملخص الفاتورة -->
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 items-start">
+          <!-- قائمة الأصناف -->
+          <div class="lg:col-span-2 bg-white border border-stone-200/80 rounded-2xl p-5 shadow-2xs">
+            <h2 class="text-sm sm:text-base font-black text-emerald-950 mb-4">
+              تفاصيل أصناف الطلب
+            </h2>
+
+            <div class="space-y-3">
+              @for (item of order.order_items; track $index) {
+                <div
+                  class="border border-stone-200/80 rounded-xl p-4 flex flex-col gap-3 bg-stone-50/40"
+                >
+                  <div class="flex items-start justify-between gap-3">
+                    <div>
+                      <div class="flex items-center gap-2 flex-wrap">
+                        <h3 class="text-xs sm:text-sm font-black text-emerald-950">
+                          {{ item.title }}
+                        </h3>
+                        @if (item.unit_count) {
+                          <span
+                            class="text-[10px] font-bold bg-emerald-100 text-emerald-900 px-2 py-0.5 rounded-md"
+                          >
+                            العدد: {{ item.unit_count }}
+                          </span>
+                        }
+                        @if (item.cleaning_fee) {
+                          <span
+                            class="text-[10px] font-bold bg-amber-100 text-amber-800 px-2 py-0.5 rounded-md"
+                          >
+                            {{ item.cleaning_fee }}
+                          </span>
+                        }
+                      </div>
+                      <p class="text-[11px] text-stone-500 mt-0.5">
+                        سعر الكيلو: <strong class="text-emerald-950">{{ item.price }} ج.م</strong>
+                      </p>
+                    </div>
+
+                    <div class="text-left">
+                      <span class="block text-[10px] text-stone-400">إجمالي الصنف</span>
+                      <strong class="text-sm font-black text-emerald-950">
+                        {{ item.item_total }} ج.م
+                      </strong>
+                    </div>
+                  </div>
+
+                  <div
+                    class="grid grid-cols-2 sm:grid-cols-4 gap-2 pt-2.5 border-t border-stone-200/60 text-[11px]"
+                  >
+                    <div class="bg-white rounded-lg p-2 border border-stone-100">
+                      <span class="text-stone-400 block text-[10px]">الوزن التقديري</span>
+                      <strong class="text-emerald-950 font-bold">{{ item.quantity }} كجم</strong>
+                    </div>
+
+                    <div class="bg-white rounded-lg p-2 border border-stone-100">
+                      <span class="text-stone-400 block text-[10px]">الوزن الفعلي</span>
+                      <strong class="text-emerald-950 font-bold">
+                        {{ item.actual_weight ?? 'قيد الوزن' }}
+                      </strong>
+                    </div>
+
+                    <div class="bg-white rounded-lg p-2 border border-stone-100">
+                      <span class="text-stone-400 block text-[10px]">فرق وزن الصنف</span>
+                      <strong class="text-amber-600 font-bold">
+                        {{ item.weight_diff ?? 0 }} كجم
+                      </strong>
+                    </div>
+                    <div class="bg-white rounded-lg p-2 border border-stone-100">
+                      <span class="text-stone-400 block text-[10px]">فرق سعر الصنف</span>
+                      <strong class="text-amber-600 font-bold">
+                        {{ item.price_diff ?? 0 }} ج.م
+                      </strong>
+                    </div>
+
+                    <div class="bg-white rounded-lg p-2 border border-stone-100">
+                      <span class="text-stone-400 block text-[10px]">سعر التنظيف</span>
+                      <strong class="text-emerald-950 font-bold">
+                        {{ item.cleaning_fee ?? 0 }} ج.م
+                      </strong>
+                    </div>
+                  </div>
+                </div>
+              }
+            </div>
+          </div>
+
+          <!-- ملخص الحساب وبيانات التوصيل -->
+          <div class="space-y-4">
+            <div class="bg-white border border-stone-200/80 rounded-2xl p-5 shadow-2xs space-y-3">
+              <h2 class="text-sm sm:text-base font-black text-emerald-950">ملخص الحساب</h2>
+
+              <div class="flex items-center justify-between text-xs text-stone-600">
+                <span>الإجمالي التقديري</span>
+                <strong class="text-emerald-950">{{ order.estimated_total }} ج.م</strong>
+              </div>
+
+              <div class="flex items-center justify-between text-xs text-stone-600">
+                <span>فرق سعر الوزن الفعلي</span>
+                <strong class="text-amber-600">{{ order.price_diff_total }} ج.م</strong>
+              </div>
+
+              <div class="flex items-center justify-between text-xs text-stone-600">
+                <span>إجمالي التنظيف والتجهيز</span>
+                <strong class="text-emerald-950">{{ order.cleaning_fee_total }} ج.م</strong>
+              </div>
+
+              <div
+                class="pt-3 border-t border-stone-200/80 flex items-center justify-between text-sm font-black text-emerald-950"
+              >
+                <span>الإجمالي النهائي</span>
+                <span class="text-base sm:text-lg text-emerald-900"
+                  >{{ order.total_price }} ج.م</span
+                >
+              </div>
+            </div>
+
+            <div class="bg-white border border-stone-200/80 rounded-2xl p-5 shadow-2xs space-y-2.5">
+              <h2 class="text-sm sm:text-base font-black text-emerald-950">بيانات التوصيل</h2>
+
+              <p class="text-xs text-stone-600">
+                <span class="text-stone-400">العميل:</span>
+                <strong class="text-emerald-950 mr-1">{{ order.customer_name }}</strong>
+              </p>
+
+              <p class="text-xs text-stone-600">
+                <span class="text-stone-400">الهاتف:</span>
+                <strong class="text-emerald-950 mr-1">{{ order.phone }}</strong>
+              </p>
+
+              <p class="text-xs text-stone-600">
+                <span class="text-stone-400">المنطقة والعنوان:</span>
+                <strong class="text-emerald-950 mr-1">{{ order.address }}</strong>
+              </p>
+
+              <p class="text-xs text-stone-600">
+                <span class="text-stone-400">طريقة الدفع:</span>
+                <strong class="text-emerald-950 mr-1">{{
+                  order.payment_method === 'cod' ? ' عندي الاستلام ' : 'فودفون كاش'
+                }}</strong>
+              </p>
+
+              @if (order.notes) {
+                <p class="text-xs text-stone-600 pt-1 border-t border-stone-100">
+                  <span class="text-stone-400 block mb-0.5">ملاحظات:</span>
+                  <span class="text-stone-700 font-medium">{{ order.notes }}</span>
+                </p>
+              }
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  } @empty {
+    <!-- لما ميكونش فيه أوردر نشط أو عدّى ساعتين على التوصيل -->
+    <section class="py-16 bg-stone-50/50 min-h-screen px-4" dir="rtl">
+      <div
+        class="bg-white border border-stone-200/80 rounded-2xl p-8 sm:p-12 text-center max-w-xl mx-auto shadow-2xs space-y-4"
+      >
+        <div
+          class="w-16 h-16 rounded-2xl bg-emerald-50 text-emerald-900 flex items-center justify-center mx-auto text-2xl"
+        >
+          <i class="fa-solid fa-basket-shopping"></i>
+        </div>
+
+        <h2 class="text-lg sm:text-xl font-black text-emerald-950">لا يوجد طلب نشط حالياً</h2>
+        <p class="text-xs sm:text-sm text-stone-500 leading-relaxed">
+          تقدر تتصفح أحدث منتجاتنا الطازجة والمجمدة والمصنعات وتطلب أوردرك الجديد في ثواني!
+        </p>
+
+        <div class="flex items-center justify-center gap-3 pt-2 flex-wrap">
+          <a
+            href="/"
+            class="bg-emerald-900 hover:bg-emerald-800 text-white text-xs sm:text-sm font-black px-6 py-3 rounded-xl transition"
+          >
+            تصفح منتجات المتجر
+          </a>
+
+          <button
+            type="button"
+            (click)="isBrowseModalOpen.set(true)"
+            class="bg-stone-100 hover:bg-stone-200 text-emerald-950 text-xs sm:text-sm font-bold px-5 py-3 rounded-xl transition cursor-pointer"
+          >
+            عرض العروض المقترحة
+          </button>
+        </div>
+      </div>
+
+      @if (isBrowseModalOpen()) {
+        <div
+          class="fixed inset-0 z-50 bg-emerald-950/60 backdrop-blur-xs flex items-center justify-center p-4"
+          dir="rtl"
+        >
+          <div
+            class="bg-white border border-stone-200 rounded-3xl max-w-md w-full p-6 sm:p-7 shadow-xl space-y-5 relative"
+          >
+            <button
+              type="button"
+              (click)="isBrowseModalOpen.set(false)"
+              class="w-8 h-8 rounded-full bg-stone-100 hover:bg-stone-200 text-stone-600 flex items-center justify-center absolute top-4 left-4 text-xs cursor-pointer"
+            >
+              <i class="fa-solid fa-xmark"></i>
+            </button>
+
+            <div
+              class="w-14 h-14 rounded-2xl bg-amber-50 border border-amber-200/80 text-amber-700 flex items-center justify-center text-2xl"
+            >
+              <i class="fa-solid fa-fire-flame-curved"></i>
+            </div>
+
+            <div class="space-y-1.5">
+              <span
+                class="text-[11px] font-bold text-emerald-800 bg-emerald-50 px-2.5 py-1 rounded-full"
+              >
+                طازج يومياً لحد باب بيتك
+              </span>
+              <h3 class="text-lg sm:text-xl font-black text-emerald-950 pt-1">
+                جاهز تطلب أوردرك الجاي؟
+              </h3>
+              <p class="text-xs sm:text-sm text-stone-500 leading-relaxed">
+                مفيش طلب نشط بيتجهز دلوقتي. استكشف تشكيلتنا الطازجة من الدواجن واللحوم والمصنعات
+                واطلب بكل سهولة.
+              </p>
+            </div>
+
+            <div class="grid grid-cols-1 gap-2.5 pt-1">
+              <a
+                href="/"
+                class="w-full bg-emerald-900 hover:bg-emerald-800 text-white text-xs sm:text-sm font-black py-3.5 rounded-xl transition flex items-center justify-center gap-2"
+              >
+                <i class="fa-solid fa-store"></i>
+                <span>تصفح منتجات المتجر الآن</span>
+              </a>
+
+              <button
+                type="button"
+                (click)="isBrowseModalOpen.set(false)"
+                class="w-full bg-stone-100 hover:bg-stone-200/80 text-stone-700 text-xs font-bold py-3 rounded-xl transition cursor-pointer"
+              >
+                إغلاق النافذة
+              </button>
+            </div>
+          </div>
+        </div>
+      }
+    </section>
+  }
+}

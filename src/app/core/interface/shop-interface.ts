@@ -13,6 +13,7 @@ export interface ShopInterface {
   is_featured_home: boolean;
   is_best_seller: boolean;
   sales_count: number;
+  is_weighted: boolean;
 }
 
 export interface Category {

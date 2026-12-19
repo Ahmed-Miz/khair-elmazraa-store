@@ -4,7 +4,6 @@
       <!-- Breadcrumb + Page Title -->
       <div class="flex flex-col md:flex-row md:items-center justify-between gap-2">
         <div>
-          <!-- المسار -->
           <nav class="flex items-center gap-1.5 text-xs text-stone-400 mb-1">
             <a routerLink="/home" class="hover:text-emerald-800 transition">الرئيسية</a>
             <span>/</span>
@@ -14,7 +13,6 @@
           <h1 class="text-xl md:text-3xl font-black text-emerald-950">متجر خير المزرعة</h1>
         </div>
 
-        <!-- عدد المنتجات العائضة -->
         <span
           class="text-xs font-medium text-stone-500 bg-white px-3 py-1.5 rounded-full border border-stone-200/60 shadow-2xs w-fit"
         >
@@ -22,7 +20,7 @@
         </span>
       </div>
 
-      <!-- Mini Promotional Banner (بديل السلايدر الضخم) -->
+      <!-- Mini Promotional Banner -->
       <div
         class="relative bg-emerald-900 text-white rounded-xl p-4 overflow-hidden flex items-center justify-between shadow-xs"
       >
@@ -42,13 +40,27 @@
 
 <section class="py-8 bg-stone-50/50 min-h-screen" dir="rtl">
   <div class="max-w-screen-xl mx-auto px-4">
-    <!-- 1. Horizontal Scrollable Categories Bar (شريط أقسام المتجر السريع) -->
+    <!-- 1. Horizontal Scrollable Categories Bar -->
     <div class="flex items-center gap-2 overflow-x-auto pb-4 mb-6 no-scrollbar">
+      <button
+        type="button"
+        (click)="selectCategory('الكل')"
+        [class]="
+          activeCategory() === 'الكل'
+            ? 'bg-emerald-900 text-white shadow-md shadow-emerald-900/10'
+            : 'bg-white text-stone-700 hover:bg-stone-100 border border-stone-200/80'
+        "
+        class="flex items-center gap-2.5 px-4 py-2.5 rounded-xl font-bold text-xs whitespace-nowrap transition-all duration-200 cursor-pointer shrink-0"
+      >
+        <span>الكل</span>
+      </button>
+
       @for (cat of categories(); track cat.id) {
         <button
-          (click)="selectCategory(cat.id)"
+          type="button"
+          (click)="selectCategory(cat.name)"
           [class]="
-            activeCategory() === cat.id
+            activeCategory() === cat.name
               ? 'bg-emerald-900 text-white shadow-md shadow-emerald-900/10'
               : 'bg-white text-stone-700 hover:bg-stone-100 border border-stone-200/80'
           "
@@ -60,42 +72,24 @@
       }
     </div>
 
-    <!-- 2. Controls & Filtering Bar (شريط الترتيب وعدد المنتجات) -->
+    <!-- 2. Controls & Filtering Bar -->
     <div
       class="bg-white border border-stone-200/80 rounded-2xl p-4 mb-6 shadow-2xs flex flex-wrap items-center justify-between gap-4"
     >
-      <!-- Right: Products Count -->
       <div class="flex items-center gap-2">
         <span class="w-2.5 h-2.5 rounded-full bg-emerald-600 animate-ping"></span>
         <p class="text-xs font-bold text-emerald-950">عرض المنتجات الطازجة المتاحة الآن</p>
       </div>
-
-      <!-- Left: Sorting Dropdown & View Toggles -->
-      <div class="flex items-center gap-3 mr-auto">
-        <div
-          class="flex items-center gap-2 bg-stone-50 border border-stone-200 px-3 py-1.5 rounded-xl text-xs font-medium text-stone-700"
-        >
-          <i class="fa-solid fa-arrow-down-wide-short text-stone-400"></i>
-          <span>الترتيب:</span>
-          <select
-            class="bg-transparent font-bold text-emerald-950 focus:outline-none cursor-pointer"
-          >
-            <option>الأكثر مبيعاً</option>
-            <option>الأقل سعراً</option>
-            <option>الأعلى سعراً</option>
-            <option>الأحدث وصل حديثاً</option>
-          </select>
-        </div>
-      </div>
     </div>
 
-    <!-- 3. Products Grid (شبكة كروت المنتجات) -->
+    <!-- 3. Products Grid -->
     <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3 sm:gap-6">
       @for (product of filteredArticles(); track product.id) {
         <div
-          class="bg-white border border-stone-200/80 rounded-2xl overflow-hidden hover:shadow-xl transition-all duration-300 flex flex-col justify-between group relative"
+          (click)="openProductModal(product)"
+          class="bg-white border border-stone-200/80 rounded-2xl overflow-hidden hover:shadow-xl transition-all duration-300 flex flex-col justify-between group relative cursor-pointer"
         >
-          <!-- Badges (Fresh & Offers) -->
+          <!-- Badges -->
           <div class="absolute top-3 right-3 z-10 flex flex-col gap-1 items-start">
             @if (product.tag) {
               <span
@@ -129,13 +123,61 @@
               >
                 {{ product.title }}
               </h3>
+
+              <!-- وصف مختصر بحد أقصى 4 كلمات -->
               <span class="text-[10px] sm:text-xs font-semibold text-stone-400 block mb-3">
-                {{ product.description }}
+                {{ shortDescription(product.description, 4) }}
               </span>
+
+              <!-- 3 أوزان أساسية + input للوزن المخصص -->
+              @if (product.is_weighted !== false) {
+                <div class="mb-3" (click)="$event.stopPropagation()">
+                  <div class="flex items-center justify-between mb-1">
+                    <span class="text-[10px] font-bold text-stone-500">
+                      الوزن: {{ getWeight(product.id) }} كجم
+                    </span>
+                    <span class="text-[10px] font-semibold text-stone-400">
+                      {{ product.price * getWeight(product.id) | number: '1.0-2' }}
+                      <span class="text-[10px] font-bold text-stone-500">ج.م</span>
+                    </span>
+                  </div>
+
+                  <div class="grid grid-cols-2 items-center gap-1">
+                    @for (w of cardWeights; track w) {
+                      <button
+                        type="button"
+                        (click)="onSelectWeight(product.id, w)"
+                        [class]="
+                          getWeight(product.id) === w
+                            ? 'bg-emerald-900 text-white border-emerald-900'
+                            : 'bg-stone-50 text-stone-700 border-stone-200 hover:bg-emerald-50'
+                        "
+                        class="text-[10px] font-bold px-2 py-1 rounded-md border transition cursor-pointer"
+                      >
+                        {{ w }} كجم
+                      </button>
+                    }
+
+                    <input
+                      type="number"
+                      step="0.25"
+                      min="0.25"
+                      [value]="getWeight(product.id)"
+                      (input)="onSelectWeight(product.id, +$any($event.target).value)"
+                      (change)="onSelectWeight(product.id, +$any($event.target).value)"
+                      aria-label="وزن مخصص بالكيلو"
+                      class="w-full text-[11px] font-bold text-emerald-950 bg-stone-50 border border-stone-200 rounded-md px-1.5 py-1 focus:outline-none focus:border-emerald-700"
+                    />
+                  </div>
+                </div>
+              }
             </div>
 
             <!-- Price & Add to Cart Action -->
-            <div class="pt-3 border-t border-stone-100 flex items-center justify-between gap-2">
+            <div
+              class="pt-3 border-t border-stone-100 flex items-center justify-between gap-2"
+              (click)="$event.stopPropagation()"
+            >
               <div class="flex flex-col">
                 @if (product.old_price) {
                   <span class="text-[10px] text-stone-400 line-through font-medium">
@@ -146,13 +188,19 @@
                   <span class="text-sm sm:text-lg font-black text-emerald-950">
                     {{ product.price }}
                   </span>
-                  <span class="text-[10px] font-bold text-stone-500">ج.م</span>
+                  <span class="text-[10px] font-bold text-stone-500">ج.م / كجم</span>
                 </div>
               </div>
 
-              <!-- Add To Cart Button -->
               <button
-                (click)="addToItems(product.id)"
+                type="button"
+                (click)="
+                  addToItems(
+                    product.id,
+                    product.is_weighted !== false ? getWeight(product.id) : 1,
+                    getUnitCount(product.id)
+                  )
+                "
                 class="bg-emerald-50 hover:bg-emerald-900 text-emerald-900 hover:text-white border border-emerald-200 hover:border-emerald-900 w-9 h-9 sm:w-10 sm:h-10 rounded-xl flex items-center justify-center transition-all duration-200 cursor-pointer shadow-2xs active:scale-95 shrink-0"
                 title="إضافة للسلة"
               >
@@ -165,3 +213,155 @@
     </div>
   </div>
 </section>
+
+<!-- 4. Product Details Modal -->
+@if (selectedProduct(); as prod) {
+  <div
+    (click)="closeProductModal()"
+    class="fixed inset-0 z-50 bg-black/50 backdrop-blur-[2px] flex items-center justify-center p-4"
+    dir="rtl"
+  >
+    <div
+      (click)="$event.stopPropagation()"
+      class="bg-white w-full max-w-xl rounded-2xl border border-stone-200 shadow-2xl overflow-hidden max-h-[90vh] flex flex-col"
+    >
+      <!-- Modal Header -->
+      <div class="flex items-center justify-between px-5 py-4 border-b border-stone-100">
+        <div class="flex items-center gap-2">
+          <span class="bg-emerald-900 text-white text-[11px] font-bold px-2.5 py-1 rounded-lg">
+            {{ prod.tag || 'طازج اليوم' }}
+          </span>
+          @if (prod.category) {
+            <span class="text-xs font-semibold text-stone-500">{{ prod.category }}</span>
+          }
+        </div>
+
+        <button
+          type="button"
+          (click)="closeProductModal()"
+          aria-label="إغلاق النافذة"
+          class="w-8 h-8 rounded-full bg-stone-100 hover:bg-stone-200 text-stone-600 flex items-center justify-center transition cursor-pointer"
+        >
+          <i class="fa-solid fa-xmark text-sm"></i>
+        </button>
+      </div>
+
+      <!-- Modal Body -->
+      <div class="p-5 overflow-y-auto space-y-4">
+        <div class="aspect-video w-full rounded-xl overflow-hidden bg-stone-100">
+          <img [src]="prod.image_url" [alt]="prod.title" class="w-full h-full object-cover" />
+        </div>
+
+        <div>
+          <h2 class="text-lg sm:text-xl font-black text-emerald-950 mb-1.5">{{ prod.title }}</h2>
+          <p class="text-xs sm:text-sm text-stone-600 leading-relaxed">
+            {{ prod.description }}
+          </p>
+        </div>
+
+        <!-- السعر الأساسي -->
+        <div
+          class="flex items-center justify-between bg-stone-50 border border-stone-200/70 rounded-xl px-4 py-3"
+        >
+          <span class="text-xs font-bold text-stone-600">سعر الوحدة / الكيلو</span>
+          <div class="flex items-baseline gap-2">
+            @if (prod.old_price) {
+              <span class="text-xs text-stone-400 line-through">{{ prod.old_price }} ج.م</span>
+            }
+            <span class="text-base sm:text-lg font-black text-emerald-950">
+              {{ prod.price }} ج.م
+            </span>
+          </div>
+        </div>
+
+        <!-- كل الأوزان + وزن مخصص -->
+        @if (prod.is_weighted !== false) {
+          <div>
+            <label class="block text-xs font-bold text-emerald-950 mb-2">
+              اختر الوزن ({{ getWeight(prod.id) }} كجم)
+            </label>
+            <div class="flex flex-wrap items-center gap-2">
+              @for (w of [0.25, 0.5, 1, 1.25, 1.5]; track w) {
+                <button
+                  type="button"
+                  (click)="onSelectWeight(prod.id, w)"
+                  [class]="
+                    getWeight(prod.id) === w
+                      ? 'bg-emerald-900 text-white border-emerald-900'
+                      : 'bg-stone-50 text-stone-700 border-stone-200 hover:bg-emerald-50'
+                  "
+                  class="text-xs font-bold px-3 py-1.5 rounded-lg border transition cursor-pointer"
+                >
+                  {{ w }} كجم
+                </button>
+              }
+
+              <input
+                type="number"
+                step="0.25"
+                min="0.25"
+                [value]="getWeight(prod.id)"
+                (input)="onSelectWeight(prod.id, +$any($event.target).value)"
+                (change)="onSelectWeight(prod.id, +$any($event.target).value)"
+                aria-label="وزن مخصص"
+                class="w-24 text-xs font-bold text-emerald-950 bg-stone-50 border border-stone-200 rounded-lg px-2.5 py-1.5 focus:outline-none focus:border-emerald-700"
+              />
+            </div>
+          </div>
+        }
+
+        <!-- التحكم في عدد الوحدات -->
+        <div class="flex items-center justify-between pt-1">
+          <span class="text-xs font-bold text-emerald-950">عدد الوحدات</span>
+          <div class="flex items-center gap-2">
+            <button
+              type="button"
+              (click)="decreaseUnitCount(prod.id)"
+              class="w-8 h-8 rounded-lg border border-stone-200 bg-stone-50 hover:bg-stone-100 font-black text-stone-700 cursor-pointer"
+            >
+              -
+            </button>
+            <span class="min-w-8 text-center text-sm font-black text-emerald-950">
+              {{ getUnitCount(prod.id) }}
+            </span>
+            <button
+              type="button"
+              (click)="increaseUnitCount(prod.id)"
+              class="w-8 h-8 rounded-lg border border-stone-200 bg-stone-50 hover:bg-stone-100 font-black text-stone-700 cursor-pointer"
+            >
+              +
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Modal Footer -->
+      <div
+        class="px-5 py-4 border-t border-stone-100 bg-stone-50/70 flex items-center justify-between gap-3"
+      >
+        <div>
+          <span class="block text-[11px] text-stone-500 font-medium">الإجمالي التقديري</span>
+          <strong class="text-base sm:text-lg font-black text-emerald-950">
+            {{ getCalculatedPrice(prod) | number: '1.0-2' }} ج.م
+          </strong>
+        </div>
+
+        <button
+          type="button"
+          (click)="
+            addToItems(
+              prod.id,
+              prod.is_weighted !== false ? getWeight(prod.id) : 1,
+              getUnitCount(prod.id),
+              true
+            )
+          "
+          class="bg-emerald-900 hover:bg-emerald-800 text-white text-xs sm:text-sm font-bold px-5 py-2.5 rounded-xl flex items-center gap-2 transition cursor-pointer shadow-sm"
+        >
+          <i class="fa-solid fa-cart-plus"></i>
+          <span>إضافة إلى السلة</span>
+        </button>
+      </div>
+    </div>
+  </div>
+}

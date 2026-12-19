@@ -22,7 +22,7 @@
     @if (cartItems().length > 0) {
       <!-- Cart Layout (Grid: Products + Summary) -->
       <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-        <!-- Left/Right: Cart Items List (8 Columns) -->
+        <!-- Cart Items List (8 Columns) -->
         <div class="lg:col-span-8 space-y-3">
           @for (item of cartItems(); track item.id) {
             <div
@@ -31,74 +31,117 @@
               <!-- Product Image & Basic Info -->
               <div class="flex items-center gap-3.5 w-full sm:w-auto">
                 <img
-                  [src]="item.products?.image_url ? item.products.image_url : item.offers.image_url"
-                  [alt]="item.products?.title ? item.products.title : item.offers.title"
+                  [src]="
+                    item.products?.image_url ? item.products.image_url : item.offers?.image_url
+                  "
+                  [alt]="item.products?.title ? item.products.title : item.offers?.title"
                   class="w-20 h-20 sm:w-24 sm:h-24 rounded-xl object-cover shrink-0 bg-stone-100"
                 />
 
                 <div class="flex flex-col">
                   <h3 class="text-sm sm:text-base font-black text-emerald-950 leading-snug">
-                    {{ item.products?.title ? item.products.title : item.offers.title }}
+                    {{ item.products?.title ? item.products.title : item.offers?.title }}
                   </h3>
                   <span class="text-xs text-stone-400 font-medium mt-0.5">
                     سعر الكيلو:
-                    <strong class="text-emerald-900"
-                      >{{
-                        item.products?.price ? item.products.price : item.offers.price
-                      }}
-                      ج.م</strong
-                    >
+                    <strong class="text-emerald-900">
+                      {{ item.products?.price ? item.products.price : item.offers?.price }} ج.م
+                    </strong>
                   </span>
-                  @if (item) {
+
+                  <!-- توضيح إجمالي الوزن عند اختيار أكثر من قطعة -->
+                  @if ((item.unit_count ?? 1) > 1) {
+                    <span class="text-[11px] font-bold text-emerald-800 mt-1">
+                      إجمالي الوزن: {{ getItemTotalWeight(item) }} كجم ({{ item.unit_count ?? 1 }} ×
+                      {{ item.quantity }} كجم)
+                    </span>
+                  }
+
+                  @if (item.products?.tag || item.offers?.saving_amount) {
                     <span
                       class="text-[11px] text-amber-700 bg-amber-50 border border-amber-200/60 px-2 py-0.5 rounded-md mt-1.5 w-fit"
                     >
                       ملاحظة:
-                      {{ item.products?.tag ? item.products.tag : item.offers.saving_amount }}
+                      {{ item.products?.tag ? item.products.tag : item.offers?.saving_amount }}
                     </span>
                   }
                 </div>
               </div>
 
-              <!-- Quantity Controls & Total Price -->
+              <!-- Weight + Count Controls & Total Price -->
               <div
-                class="flex items-center justify-between sm:justify-end w-full sm:w-auto gap-4 border-t sm:border-t-0 pt-3 sm:pt-0 border-stone-100"
+                class="flex flex-wrap items-center justify-between sm:justify-end w-full sm:w-auto gap-3 sm:gap-4 border-t sm:border-t-0 pt-3 sm:pt-0 border-stone-100"
               >
-                <!-- Quantity Changer -->
-                <div
-                  class="flex items-center gap-2 bg-stone-50 border border-stone-200 rounded-xl p-1"
-                >
-                  <button
-                    (click)="decreaseQty(item)"
-                    class="w-7 h-7 rounded-lg bg-white text-stone-700 hover:bg-stone-200 flex items-center justify-center font-bold text-xs shadow-2xs transition cursor-pointer"
+                <!-- 1. تحكم الوزن (بالكجم) -->
+                @if (item.products) {
+                  <div class="flex flex-col items-center">
+                    <span class="text-[10px] font-bold text-stone-500 mb-1">الوزن (كجم)</span>
+                    <div
+                      class="flex items-center gap-1.5 bg-stone-50 border border-stone-200 rounded-xl p-1"
+                    >
+                      <button
+                        type="button"
+                        (click)="decreaseQty(item)"
+                        class="w-7 h-7 rounded-lg bg-white text-stone-700 hover:bg-stone-200 flex items-center justify-center font-bold text-xs shadow-2xs transition cursor-pointer"
+                        title="تقليل الوزن 0.25 كجم"
+                      >
+                        -
+                      </button>
+                      <span class="min-w-[42px] text-center text-xs font-black text-emerald-950">
+                        {{ item.quantity }}
+                      </span>
+                      <button
+                        type="button"
+                        (click)="increaseQty(item)"
+                        class="w-7 h-7 rounded-lg bg-white text-stone-700 hover:bg-stone-200 flex items-center justify-center font-bold text-xs shadow-2xs transition cursor-pointer"
+                        title="زيادة الوزن 0.25 كجم"
+                      >
+                        +
+                      </button>
+                    </div>
+                  </div>
+                }
+
+                <!-- 2. تحكم الكمية / العدد (1, 2, 3...) -->
+                <div class="flex flex-col items-center">
+                  <span class="text-[10px] font-bold text-stone-500 mb-1">الكمية</span>
+                  <div
+                    class="flex items-center gap-1.5 bg-emerald-50/60 border border-emerald-200/80 rounded-xl p-1"
                   >
-                    -
-                  </button>
-                  <span class="w-6 text-center text-xs font-black text-emerald-950">
-                    {{ item.quantity }}
-                  </span>
-                  <button
-                    (click)="increaseQty(item)"
-                    class="w-7 h-7 rounded-lg bg-white text-stone-700 hover:bg-stone-200 flex items-center justify-center font-bold text-xs shadow-2xs transition cursor-pointer"
-                  >
-                    +
-                  </button>
+                    <button
+                      type="button"
+                      (click)="decreaseCount(item)"
+                      class="w-7 h-7 rounded-lg bg-white text-emerald-950 hover:bg-emerald-100 flex items-center justify-center font-bold text-xs shadow-2xs transition cursor-pointer"
+                      title="تقليل الكمية"
+                    >
+                      -
+                    </button>
+                    <span class="w-6 text-center text-xs font-black text-emerald-950">
+                      {{ item.unit_count ?? 1 }}
+                    </span>
+                    <button
+                      type="button"
+                      (click)="increaseCount(item)"
+                      class="w-7 h-7 rounded-lg bg-white text-emerald-950 hover:bg-emerald-100 flex items-center justify-center font-bold text-xs shadow-2xs transition cursor-pointer"
+                      title="زيادة الكمية"
+                    >
+                      +
+                    </button>
+                  </div>
                 </div>
 
-                <!-- Item Total Price -->
-                <div class="text-left min-w-[70px]">
+                <!-- Item Total Price (سعر الكيلو × الوزن × الكمية) -->
+                <div class="text-left min-w-[75px]">
+                  <span class="text-[10px] font-bold text-stone-400 block">إجمالي الصنف</span>
                   <span class="text-base sm:text-lg font-black text-emerald-950 block">
-                    {{
-                      item.products?.price
-                        ? item.products.price * item.quantity
-                        : item.offers.price * item.quantity
-                    }}
+                    {{ getItemTotalPrice(item) | number: '1.0-2' }}
                     <span class="text-xs font-bold text-stone-500">ج.م</span>
                   </span>
                 </div>
 
                 <!-- Remove Button -->
                 <button
+                  type="button"
                   (click)="removeItem(item.id)"
                   class="text-stone-400 hover:text-red-600 transition p-2 cursor-pointer"
                   title="حذف المنتج"
@@ -121,7 +164,9 @@
           <div class="space-y-3 text-xs font-bold text-stone-600 mb-6">
             <div class="flex justify-between">
               <span>إجمالي المنتجات:</span>
-              <span class="text-emerald-950 font-black">{{ getSubtotal() }} ج.م</span>
+              <span class="text-emerald-950 font-black"
+                >{{ getSubtotal() | number: '1.0-2' }} ج.م</span
+              >
             </div>
             <div class="flex justify-between">
               <span>رسوم التوصيل (لكل الإسكندرية):</span>
@@ -131,7 +176,7 @@
               class="pt-3 border-t border-stone-100 flex justify-between text-sm sm:text-base font-black text-emerald-950"
             >
               <span>الإجمالي النهائي:</span>
-              <span class="text-amber-600 text-lg">{{ getTotal() }} ج.م</span>
+              <span class="text-amber-600 text-lg">{{ getTotal() | number: '1.0-2' }} ج.م</span>
             </div>
           </div>
 

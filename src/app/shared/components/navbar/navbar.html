@@ -30,44 +30,28 @@
       <div class="flex items-center gap-1 md:hidden">
         <!-- زر السلة الثابت والمتجاوب -->
         <a
-          routerLink="/cart"
-          class="group relative bg-emerald-900 hover:bg-emerald-950 text-white px-3.5 py-2 sm:px-4 sm:py-2.5 rounded-2xl shadow-sm hover:shadow-md transition-all duration-300 flex items-center gap-2.5 cursor-pointer border border-emerald-800"
-          dir="rtl"
+          routerLink="/trackOrder"
+          class="bg-emerald-800 hover:bg-emerald-900 text-white font-medium text-xs px-4 py-2 rounded-full transition shadow-xs"
         >
-          <!-- أيقونة السلة مع عداد المنتجات الطائر (Badge) -->
-          <div class="relative">
-            <div
-              class="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-emerald-800 flex items-center justify-center text-amber-400 text-sm sm:text-base transition-transform group-hover:scale-105"
-            >
-              <i class="fa-solid fa-basket-shopping"></i>
-            </div>
+          <i class="fa-regular fa-user ml-1.5"></i>
+          <span>تابع اوردرك</span>
+        </a>
 
-            <!-- عداد المنتجات الصغير (يختفي أو يصغر بذكاء لو مفيش منتجات) -->
-
-            <span
-              class="absolute -top-1.5 -right-1.5 bg-amber-500 text-emerald-950 text-[10px] font-black w-5 h-5 rounded-full flex items-center justify-center shadow-xs border-2 border-emerald-900 animate-bounce"
-            >
-              {{ cartCount() }}
-            </span>
+        <!-- أيقونة السلة مع عداد المنتجات الطائر (Badge) -->
+        <a routerLink="/cart" class="relative">
+          <div
+            class="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-emerald-800 flex items-center justify-center text-amber-400 text-sm sm:text-base transition-transform group-hover:scale-105"
+          >
+            <i class="fa-solid fa-basket-shopping"></i>
           </div>
 
-          <!-- تفاصيل السلة (تظهر بالكامل في الديسكتوب، وتكون مختصرة في الموبايل) -->
-          <div class="flex flex-col text-right">
-            <span class="text-[10px] font-bold text-emerald-300/80 hidden sm:block"
-              >سلة المشتريات</span
-            >
-            <div class="flex items-baseline gap-1">
-              <span class="text-xs sm:text-sm font-black text-white">
-                {{ getSubtotal() }}
-              </span>
-              <span class="text-[10px] font-bold text-amber-400">ج.م</span>
-            </div>
-          </div>
+          <!-- عداد المنتجات الصغير (يختفي أو يصغر بذكاء لو مفيش منتجات) -->
 
-          <!-- سهم صغير تعريفي (يظهر عند الهوفر) -->
-          <i
-            class="fa-solid fa-chevron-left text-[10px] text-emerald-400 opacity-0 group-hover:opacity-100 transition-opacity -mr-1 hidden sm:inline-block"
-          ></i>
+          <span
+            class="absolute -top-1.5 -right-1.5 bg-amber-500 text-emerald-950 text-[10px] font-black w-5 h-5 rounded-full flex items-center justify-center shadow-xs border-2 border-emerald-900 animate-bounce"
+          >
+            {{ cartCount() }}
+          </span>
         </a>
 
         <!-- Menu Button -->
@@ -133,36 +117,19 @@
             المتجر
           </a>
         </li>
-        <li>
-          <a
-            [routerLink]="['/shop']"
-            [queryParams]="{ category: 'دواجن' }"
-            routerLinkActive="bg-emerald-50/80 text-emerald-800 font-bold"
-            class="block px-3.5 py-2 rounded-full hover:bg-stone-50 hover:text-emerald-800 transition"
-          >
-            دواجن طازجة
-          </a>
-        </li>
-        <li>
-          <a
-            [routerLink]="['/shop']"
-            [queryParams]="{ category: 'لحوم' }"
-            routerLinkActive="bg-emerald-50/80 text-emerald-800 font-bold"
-            class="block px-3.5 py-2 rounded-full hover:bg-stone-50 hover:text-emerald-800 transition"
-          >
-            لحوم مستوردة
-          </a>
-        </li>
-        <li>
-          <a
-            [routerLink]="['/shop']"
-            [queryParams]="{ category: 'مصنعات' }"
-            routerLinkActive="bg-emerald-50/80 text-emerald-800 font-bold"
-            class="block px-3.5 py-2 rounded-full hover:bg-stone-50 hover:text-emerald-800 transition"
-          >
-            مصنعات
-          </a>
-        </li>
+        @for (categories of navbarCategories(); track categories.id) {
+          <li>
+            <a
+              [routerLink]="['/shop']"
+              [queryParams]="{ category: categories.name }"
+              routerLinkActive="bg-emerald-50/80 text-emerald-800 font-bold"
+              class="block px-3.5 py-2 rounded-full hover:bg-stone-50 hover:text-emerald-800 transition"
+            >
+              {{ categories.name }}
+            </a>
+          </li>
+        }
+
         <li>
           <a
             routerLink="/savingsOffers"
@@ -195,65 +162,41 @@
       </div>
 
       <!-- زر السلة الثابت والمتجاوب -->
-      <a
-        routerLink="/cart"
-        class="group relative bg-emerald-900 hover:bg-emerald-950 text-white px-3.5 py-2 sm:px-4 sm:py-2.5 rounded-2xl shadow-sm hover:shadow-md transition-all duration-300 flex items-center gap-2.5 cursor-pointer border border-emerald-800"
-        dir="rtl"
-      >
-        <!-- أيقونة السلة مع عداد المنتجات الطائر (Badge) -->
-        <div class="relative">
-          <div
-            class="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-emerald-800 flex items-center justify-center text-amber-400 text-sm sm:text-base transition-transform group-hover:scale-105"
-          >
-            <i class="fa-solid fa-basket-shopping"></i>
-          </div>
 
-          <!-- عداد المنتجات الصغير (يختفي أو يصغر بذكاء لو مفيش منتجات) -->
-
-          <span
-            class="absolute -top-1.5 -right-1.5 bg-amber-500 text-emerald-950 text-[10px] font-black w-5 h-5 rounded-full flex items-center justify-center shadow-xs border-2 border-emerald-900 animate-bounce"
-          >
-            {{ cartCount() }}
-          </span>
+      <!-- أيقونة السلة مع عداد المنتجات الطائر (Badge) -->
+      <a routerLink="/cart" class="relative">
+        <div
+          class="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-emerald-800 flex items-center justify-center text-amber-400 text-sm sm:text-base transition-transform group-hover:scale-105"
+        >
+          <i class="fa-solid fa-basket-shopping"></i>
         </div>
 
-        <!-- تفاصيل السلة (تظهر بالكامل في الديسكتوب، وتكون مختصرة في الموبايل) -->
-        <div class="flex flex-col text-right">
-          <span class="text-[10px] font-bold text-emerald-300/80 hidden sm:block"
-            >سلة المشتريات</span
-          >
-          <div class="flex items-baseline gap-1">
-            <span class="text-xs sm:text-sm font-black text-white">
-              {{ getSubtotal() }}
-            </span>
-            <span class="text-[10px] font-bold text-amber-400">ج.م</span>
-          </div>
-        </div>
+        <!-- عداد المنتجات الصغير (يختفي أو يصغر بذكاء لو مفيش منتجات) -->
 
-        <!-- سهم صغير تعريفي (يظهر عند الهوفر) -->
-        <i
-          class="fa-solid fa-chevron-left text-[10px] text-emerald-400 opacity-0 group-hover:opacity-100 transition-opacity -mr-1 hidden sm:inline-block"
-        ></i>
+        <span
+          class="absolute -top-1.5 -right-1.5 bg-amber-500 text-emerald-950 text-[10px] font-black w-5 h-5 rounded-full flex items-center justify-center shadow-xs border-2 border-emerald-900 animate-bounce"
+        >
+          {{ cartCount() }}
+        </span>
       </a>
 
       <!-- Auth Button -->
-      <!-- @if (logged()) {
-        <button
+
+      <!-- <button
           (click)="logout()"
           class="bg-stone-100 hover:bg-stone-200 text-stone-800 font-semibold text-xs px-4 py-2 rounded-full transition cursor-pointer"
         >
           <i class="fa-solid fa-right-from-bracket ml-1 text-stone-500"></i>
           <span>خروج</span>
-        </button>
-      } @else {
-        <a
-          routerLink="/auth/login"
-          class="bg-emerald-800 hover:bg-emerald-900 text-white font-medium text-xs px-4 py-2 rounded-full transition shadow-xs"
-        >
-          <i class="fa-regular fa-user ml-1.5"></i>
-          <span>دخول</span>
-        </a>
-      } -->
+        </button> -->
+
+      <a
+        routerLink="/trackOrder"
+        class="bg-emerald-800 hover:bg-emerald-900 text-white font-medium text-xs px-4 py-2 rounded-full transition shadow-xs"
+      >
+        <i class="fa-regular fa-user ml-1.5"></i>
+        <span>تابع اوردرك</span>
+      </a>
     </div>
   </div>
 </nav>
@@ -322,38 +265,20 @@
       </li>
 
       <li class="pt-3 pb-1 text-[11px] text-stone-400 font-bold px-3">الأقسام</li>
-      <li>
-        <a
-          routerLink="/shop"
-          routerLinkActive="bg-emerald-50/80 text-emerald-800 font-bold"
-          (click)="closeMenu()"
-          class="block px-3 py-2 rounded-lg hover:bg-stone-50 transition"
-        >
-          دواجن طازجة
-        </a>
-      </li>
-      <li>
-        <a
-          [routerLink]="['/shop']"
-          [queryParams]="{ category: 'imported-meat' }"
-          routerLinkActive="bg-emerald-50/80 text-emerald-800 font-bold"
-          (click)="closeMenu()"
-          class="block px-3 py-2 rounded-lg hover:bg-stone-50 transition"
-        >
-          لحوم مستوردة
-        </a>
-      </li>
-      <li>
-        <a
-          [routerLink]="['/shop']"
-          [queryParams]="{ category: 'processed' }"
-          routerLinkActive="bg-emerald-50/80 text-emerald-800 font-bold"
-          (click)="closeMenu()"
-          class="block px-3 py-2 rounded-lg hover:bg-stone-50 transition"
-        >
-          مصنعات
-        </a>
-      </li>
+      @for (categories of navbarCategories(); track categories.id) {
+        <li>
+          <a
+            [routerLink]="['/shop']"
+            [queryParams]="{ category: categories.name }"
+            routerLinkActive="bg-emerald-50/80 text-emerald-800 font-bold"
+            (click)="closeMenu()"
+            class="block px-3.5 py-2 rounded-full hover:bg-stone-50 hover:text-emerald-800 transition"
+          >
+            {{ categories.name }}
+          </a>
+        </li>
+      }
+
       <li>
         <a
           routerLink="/savingsOffers"
@@ -365,16 +290,15 @@
         </a>
       </li>
 
-      <li class="border-t border-stone-100 my-2"></li>
+      <li class="border-t border-stone-100 my-2 mb-5"></li>
 
       <li>
         <a
-          routerLink="/wishlist"
-          (click)="closeMenu()"
-          class="flex items-center justify-between px-3 py-2 rounded-lg text-stone-800 hover:bg-stone-50 transition"
+          routerLink="/auth/login"
+          class="bg-emerald-800 hover:bg-emerald-900 text-white font-medium text-xs px-4 py-2 rounded-full transition shadow-xs"
         >
-          <span>المفضلة</span>
-          <i class="fa-regular fa-heart text-stone-400"></i>
+          <i class="fa-regular fa-user ml-1.5"></i>
+          <span>تابع اوردرك</span>
         </a>
       </li>
     </ul>

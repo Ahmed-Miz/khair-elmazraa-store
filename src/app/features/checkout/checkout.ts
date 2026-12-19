@@ -20,6 +20,7 @@ import { CheckoutService } from '../../core/model/supabaseService/checkout-servi
 })
 export class Checkout implements OnInit {
   private readonly pLATFORM_ID = inject(PLATFORM_ID);
+
   ngOnInit(): void {
     if (isPlatformBrowser(this.pLATFORM_ID)) {
       if (localStorage.getItem('cart_guestId')) {
@@ -53,18 +54,47 @@ export class Checkout implements OnInit {
 
   deliveryFee = 35; // رسوم التوصيل لجميع مناطق الإسكندرية
 
-  // حساب المجموع الفرعي للمنتجات
-  getSubtotal(): number {
-    return this.cartItems().reduce((sum, item) => {
-      // بنحدد السعر الصح بأمان تام وبدون أي احتمالية لحدوث خطأ null
-      const price = item.products?.price ?? item.offers?.price ?? 0;
-
-      return sum + price * item.quantity;
-    }, 0);
+  private roundTwo(val: number): number {
+    return Math.round(val * 100) / 100;
   }
+  private isWeightedItem(item: CartInterface): boolean {
+    if (item.offers) {
+      return false;
+    }
+    const prod = item.products as any;
+    return prod?.is_weighted !== false;
+  }
+  // حساب المجموع الفرعي للمنتجات والعروض
+  getSubtotal(): number {
+    const sum = this.cartItems().reduce((acc, item) => acc + this.getItemTotalPrice(item), 0);
+    return this.roundTwo(sum);
+  }
+
   // حساب الإجمالي النهائي
   getTotal(): number {
-    return this.getSubtotal() > 0 ? this.getSubtotal() + this.deliveryFee : 0;
+    const subtotal = this.getSubtotal();
+    return subtotal > 0 ? this.roundTwo(subtotal + this.deliveryFee) : 0;
+  }
+
+  getItemTotalPrice(item: CartInterface): number {
+    const count = item.unit_count;
+
+    // لو عنصر عرض: سعر العرض × الكمية
+    if (item.offers) {
+      const offerPrice = Number(item.offers.price ?? 0);
+      return this.roundTwo(offerPrice * count);
+    }
+
+    const productPrice = Number(item.products?.price ?? 0);
+
+    // لو منتج غير موزون (بالقطعة): السعر × الكمية
+    if (!this.isWeightedItem(item)) {
+      return this.roundTwo(productPrice * count);
+    }
+
+    // لو منتج موزون: سعر الكيلو × الوزن × الكمية
+    const weight = Number(item.quantity || 0);
+    return this.roundTwo(productPrice * weight * count);
   }
 
   setPayment(method: 'cod' | 'vodafone' | 'card') {
@@ -89,6 +119,7 @@ export class Checkout implements OnInit {
         title: item.products?.title ?? item.offers?.title ?? '',
         price: item.products?.price ?? item.offers?.price ?? 0,
         quantity: item.quantity,
+        unit_count: item.unit_count,
         image_url: item.products?.image_url ?? item.offers?.image_url ?? '',
       })),
       status: 'pending',
@@ -103,7 +134,10 @@ export class Checkout implements OnInit {
           if (res.success === true) {
             this.isSuccessModalOpen.set(true);
             this.clearCart(this.cartItems().map((i) => i.id));
+
+            this.checkoutForm.reset();
           }
+
           console.log('تم تسجيل الطلب ببيانات العميل طازجاً!', res);
         },
         error: (err) => {
@@ -114,7 +148,7 @@ export class Checkout implements OnInit {
   }
 
   clearCart(userId: number[]): void {
-    this.checkoutService.clearCart(userId).subscribe({
+    this.cartService.clearCart(userId).subscribe({
       next: (res) => {
         console.log(res);
       },
