@@ -250,7 +250,7 @@
                     <div class="text-left">
                       <span class="block text-[10px] text-stone-400">إجمالي الصنف</span>
                       <strong class="text-sm font-black text-emerald-950">
-                        {{ item.item_total }} ج.م
+                        {{ item.item_total | number: '1.0-2' }} ج.م
                       </strong>
                     </div>
                   </div>
