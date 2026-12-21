@@ -113,6 +113,7 @@ export class Checkout implements OnInit {
       notes: formValues.notes || null,
       payment_method: formValues.payment_method,
       total_price: this.getTotal(),
+      estimated_total: this.getTotal(),
       order_items: this.cartItems().map((item) => ({
         product_id: item.product_id || null,
         offer_id: item.offer_id || null,

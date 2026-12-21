@@ -184,7 +184,8 @@
           <div class="bg-white border border-stone-200/80 rounded-2xl p-4 shadow-2xs">
             <span class="text-[11px] font-bold text-stone-400 block mb-1">فرق الوزن الإجمالي</span>
             <strong class="text-base sm:text-xl font-black text-amber-600">
-              {{ order.weight_diff_total }} <span class="text-xs font-bold">كجم</span>
+              {{ order.weight_diff_total | number: '1.0-2' }}
+              <span class="text-xs font-bold">كجم</span>
             </strong>
           </div>
 
@@ -272,13 +273,13 @@
                     <div class="bg-white rounded-lg p-2 border border-stone-100">
                       <span class="text-stone-400 block text-[10px]">فرق وزن الصنف</span>
                       <strong class="text-amber-600 font-bold">
-                        {{ item.weight_diff ?? 0 }} كجم
+                        {{ item.weight_diff | number: '1.0-2' }} كجم
                       </strong>
                     </div>
                     <div class="bg-white rounded-lg p-2 border border-stone-100">
                       <span class="text-stone-400 block text-[10px]">فرق سعر الصنف</span>
                       <strong class="text-amber-600 font-bold">
-                        {{ item.price_diff ?? 0 }} ج.م
+                        {{ item.price_diff | number: '1.0-2' }} ج.م
                       </strong>
                     </div>
 

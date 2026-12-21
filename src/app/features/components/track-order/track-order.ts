@@ -1,12 +1,12 @@
 import { Component, computed, inject, OnInit, PLATFORM_ID, signal } from '@angular/core';
 import { TrackOrderService } from '../../../core/model/supabaseService/track-order-service';
-import { DatePipe, isPlatformBrowser, NgClass } from '@angular/common';
+import { DatePipe, DecimalPipe, isPlatformBrowser, NgClass } from '@angular/common';
 import { TrackOrderInterface } from '../../../core/interface/track-order-interface';
 import { RouterLink } from '@angular/router';
 
 @Component({
   selector: 'app-track-order',
-  imports: [DatePipe, NgClass, RouterLink],
+  imports: [DatePipe, NgClass, RouterLink, DecimalPipe],
   templateUrl: './track-order.html',
   styleUrl: './track-order.css',
 })
